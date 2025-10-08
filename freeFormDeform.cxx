@@ -76,7 +76,15 @@ int FreeFormDeform::get_point_index(int i, int j, int k) {
 bool FreeFormDeform::is_influenced(int index, LVector3f stu) {
     std::vector<int>& spans = _lattice->get_edge_spans();
     std::vector<int> &ijk = _lattice->get_ijk(index);
-    return bernstein(ijk[0], 0, spans[0], stu[0]) * bernstein(ijk[1], 1, spans[1], stu[1]) * bernstein(ijk[2], 2, spans[2], stu[2]);
+    for (int d = 0; d < 3; d++) {
+        int i = ijk[d];
+        int n = spans[d];
+        double t = stu[d];
+        if ((t == 0.0 && i > 0) || (t == 1.0 && i < n)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /*
