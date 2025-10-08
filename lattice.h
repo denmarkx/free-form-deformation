@@ -71,12 +71,12 @@ private:
     PT(GeometricBoundingVolume) _npBoundingLarge;
 
     // control point index -> line segment index
-    pmap<int, pvector<int>> point_to_edge_vertex;
+    std::unordered_map<int, pvector<int>> point_to_edge_vertex;
 
     // control point index -> control point index
-    pmap<int, pvector<int>> point_map;
+    std::unordered_map<int, pvector<int>> point_map;
 
-    pmap<int, pvector<int>> point_map_future;
+    std::unordered_map<int, pvector<int>> point_map_future;
 
     // control point index -> [i,j,k]
     std::unordered_map<int, std::vector<int>> _point_ijk_map;
