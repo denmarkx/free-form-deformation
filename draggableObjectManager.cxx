@@ -261,6 +261,16 @@ static AsyncTask::DoneStatus drag_task(GenericAsyncTask *task, void* args) {
     // Set _mouse_pos:
     dom->_mouse_pos = dom->_mouse->get_mouse();
 
+    // Don't dispatch if no one has anything selected:
+    bool got_selected = false;
+    for (DraggableObject* o : dom->_objects) {
+        if (o->has_selected()) {
+            got_selected = true;
+            break;
+        }
+    }
+    if (!got_selected) return AsyncTask::DS_again;
+
     // Dispatch the event to everyone listening:
     for (DraggableObject *draggable : dom->_objects) {
         dom->event_handler->dispatch_event(dom->get_event(*draggable));
