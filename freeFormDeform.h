@@ -38,6 +38,7 @@ private:
 
     inline int binomial_coeff(int n, int k);
     inline double bernstein(double v, int i, double n, double x);
+    inline void precompute_bernstein(double* b, int n, double x);
 
     double factorial(double n);
     bool is_influenced(int index, LVector3f stu);

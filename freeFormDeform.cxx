@@ -190,33 +190,27 @@ void FreeFormDeform::transform_vertex(GeomVertexData* data, GeomNode* geom_node,
 */
 LVector3f FreeFormDeform::deform_vertex(double s, double t, double u) {
     std::vector<int>& spans = _lattice->get_edge_spans();
-
-    double bernstein_coeff;
+    std::vector<double> b_s(spans[0] + 1);
+    std::vector<double> b_t(spans[1] + 1);
+    std::vector<double> b_u(spans[2] + 1);
+    precompute_bernstein(b_s.data(), spans[0], s);
+    precompute_bernstein(b_t.data(), spans[1], t);
+    precompute_bernstein(b_u.data(), spans[2], u);
+    LVector3f vec_i(0);
     int p_index = 0;
-
-    // For nesting together all i, j, k between and including their respective spans (l, m, n)
-    // Will call the berstein polynomial on the lowest and begin performing an
-    // scaled multiply operation backwards.
-
-    LVector3f vec_i = LVector3f(0);
-    for (int i = 0; i <= spans[0]; i++) {
-        LVector3f vec_j = LVector3f(0);
-        for (int j = 0; j <= spans[1]; j++) {
-            LVector3f vec_k = LVector3f(0);
-            for (int k = 0; k <= spans[2]; k++) {
-                bernstein_coeff = bernstein(k, 2, spans[2], u);
-
+    for (int i = 0; i <= spans[0]; ++i) {
+        LVector3f vec_j(0);
+        for (int j = 0; j <= spans[1]; ++j) {
+            LVector3f vec_k(0);
+            for (int k = 0; k <= spans[2]; ++k) {
+                double bernstein_coeff = b_u[k];
                 vec_k += bernstein_coeff * _lattice->get_control_point_pos(p_index, _top_node);
-
                 p_index++;
             }
-            bernstein_coeff = bernstein(j, 1, spans[1], t);
-            vec_j += bernstein_coeff * vec_k;
+            vec_j += b_t[j] * vec_k;
         }
-        bernstein_coeff = bernstein(i, 0, spans[0], s);
-        vec_i += bernstein_coeff * vec_j;
+        vec_i += b_s[i] * vec_j;
     }
-
     return vec_i;
 }
 

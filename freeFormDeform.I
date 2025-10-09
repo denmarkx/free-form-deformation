@@ -32,6 +32,18 @@ inline double FreeFormDeform::bernstein(double v, int i, double n, double x) {
 }
 
 /*
+* Precompute bernstein basis for (s|t|u).
+* https://en.wikipedia.org/wiki/Bernstein_polynomial#Bernstein_basis_polynomials
+*/
+inline void FreeFormDeform::precompute_bernstein(double* b, int n, double x) {
+    double inv_mx = x / (1.0 - x);
+    b[0] = pow(1.0 - x, n);
+    for (int v = 1; v <= n; v++) {
+        b[v] = b[v - 1] * (n - v + 1) * inv_mx / v;
+    }
+}
+
+/*
 * Returns Lattice
 */
 inline Lattice& FreeFormDeform::get_lattice() {
